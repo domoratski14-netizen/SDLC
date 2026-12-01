@@ -2,21 +2,60 @@
     "version": "2.0.0",
     "tasks": [
         {
+            "label": "Ресурсы (windres)",
+            "type": "shell",
+            "command": "windres",
+            "args": [
+                "res/app.rc",
+                "-O",
+                "coff",
+                "-o",
+                "build/app.res"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            }
+        },
+        {
             "label": "Сборка (g++)",
             "type": "cppbuild",
             "command": "g++",
+            "dependsOn": "Ресурсы (windres)",
             "args": [
                 "-std=c++17",
                 "-g",
                 "-Wall",
+                "-Wextra",
                 "-I${workspaceFolder}/include",
                 "${workspaceFolder}/src/*.cpp",
+                "${workspaceFolder}/build/app.res",
                 "-o",
-                "${workspaceFolder}/build/PlanetWeight.exe"
+                "${workspaceFolder}/build/Voenkomat.exe",
+                "-municode",
+                "-mwindows",
+                "-lcomctl32",
+                "-lgdi32",
+                "-static"
             ],
-            "options": { "cwd": "${workspaceFolder}" },
-            "problemMatcher": ["$gcc"],
-            "group": { "kind": "build", "isDefault": true }
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": [
+                "$gcc"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            }
+        },
+        {
+            "label": "Тесты",
+            "type": "shell",
+            "command": "g++ -std=c++17 -Iinclude tests/test_core.cpp src/Models.cpp src/MedicalBoard.cpp src/ServiceAssignment.cpp src/PersonnelRepository.cpp src/CsvStorage.cpp -o build/tests.exe -static && build/tests.exe",
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "group": "test"
         }
     ]
 }

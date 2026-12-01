@@ -5,7 +5,7 @@
             "name": "Отладка (gdb)",
             "type": "cppdbg",
             "request": "launch",
-            "program": "${workspaceFolder}/build/PlanetWeight.exe",
+            "program": "${workspaceFolder}/build/Voenkomat.exe",
             "cwd": "${workspaceFolder}",
             "MIMode": "gdb",
             "miDebuggerPath": "gdb.exe",
