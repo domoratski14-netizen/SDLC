@@ -3,7 +3,7 @@
 import sys
 from umldraw import Canvas
 
-c = Canvas(1420, 620)
+c = Canvas(1020, 880)
 lbl = lambda x, y, t, a="mm": c.label(x, y, t, anchor=a, bg=False, size=13)
 
 # Рабочая станция
@@ -23,16 +23,15 @@ lbl(670, 193, "HDMI", "mb")
 c.path([(620, 377), (720, 377)])
 lbl(670, 373, "USB", "mb")
 
-# Сервер файлов
-c.node(1080, 60, 300, 220, ["Файловый сервер отделения", "«device»"])
-c.artifact(1105, 160, 250, 80, ["«artifact»", "personnel_ГГГГММДД.csv"])
-c.path([(1004, 190), (1080, 190)])
-lbl(1042, 186, "ЛВС, SMB", "mb")
+# Сервер файлов и сервер Git — под рабочей станцией
+c.node(30, 650, 450, 210, ["Файловый сервер отделения", "«device»"])
+c.artifact(90, 750, 320, 80, ["«artifact»", "personnel_ГГГГММДД.csv"])
+c.path([(255, 590), (255, 664)])
+lbl(263, 620, "ЛВС, SMB", "lm")
 
-# Сервер Git
-c.node(1080, 340, 300, 220, ["Сервер Git (GitHub)", "«device»"])
-c.artifact(1105, 440, 250, 80, ["«artifact»", "репозиторий SDLC"])
-c.path([(1004, 470), (1080, 470)])
-lbl(1042, 466, "HTTPS, SSH", "mb")
+c.node(540, 650, 450, 210, ["Сервер Git (GitHub)", "«device»"])
+c.artifact(600, 750, 320, 80, ["«artifact»", "репозиторий SDLC"])
+c.path([(765, 590), (765, 664)])
+lbl(773, 620, "HTTPS, SSH", "lm")
 
 c.save(sys.argv[1] if len(sys.argv) > 1 else "deployment.png")
