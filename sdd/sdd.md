@@ -122,8 +122,9 @@ Theme (хаки RGB 195, 176, 145; оливковый RGB 75, 83, 32).
 
 #### 2.2.9 Взаимодействие {#229-interaction}
 
-Диаграмма последовательности прохождения ВВК и распределения —
-`sdd/diagrams/sequence-vvk.png`.
+Диаграммы последовательности: прохождение ВВК —
+`sdd/diagrams/sequence-vvk.png`, распределение по направлению службы —
+`sdd/diagrams/sequence-assign.png`.
 
 #### 2.2.10 Алгоритм {#2210-algorithm}
 
@@ -221,7 +222,8 @@ MVC с активной моделью и паттерн «Наблюдател�
 | Вариантов использования | `sdd/diagrams/use-case.png` |
 | Активности | `sdd/diagrams/activity-vvk.png` |
 | Состояний | `sdd/diagrams/state-record.png` |
-| Последовательности | `sdd/diagrams/sequence-vvk.png` |
+| Последовательности (ВВК) | `sdd/diagrams/sequence-vvk.png` |
+| Последовательности (распределение) | `sdd/diagrams/sequence-assign.png` |
 | Классов (представление) | `sdd/diagrams/class-ui.png` |
 | Классов (модель) | `sdd/diagrams/class-model.png` |
 | Компонентов | `sdd/diagrams/component.png` |

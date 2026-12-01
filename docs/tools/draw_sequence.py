@@ -7,56 +7,64 @@
 import sys
 from umldraw import Canvas
 
-X = {"A": 50, "MW": 280, "VD": 490, "MB": 700, "REP": 910, "CSV": 1110, "SD": 1300, "SA": 1490}
+MODE = sys.argv[2] if len(sys.argv) > 2 else "vvk"
 NAMES = {"MW": ":MainWindow", "VD": ":VvkDialog", "MB": ":MedicalBoard", "REP": ":PersonnelRepository",
          "CSV": ":CsvStorage", "SD": ":ServiceDialog", "SA": ":ServiceAssignment"}
 STEP = 40
 FS = 13
-
-c = Canvas(1600, 1700, size=14)
-order = list(X)
-created = {"VD": None, "SD": None}   # y создания
 HEAD_H = 34
 
-# ---- сценарий: (тип, от, к, текст) ----
-script = [
-    ("msg", "A", "MW", "1: нажатие «Провести ВВК»"),
-    ("msg", "MW", "REP", "2: findById(id)"),
-    ("ret", "REP", "MW", "3: Conscript"),
-    ("create", "MW", "VD", "4: VvkDialog(copy)"),
-    ("msg", "MW", "VD", "5: show(hwnd)"),
-    ("loop_start", None, None, "loop [для каждого специалиста]"),
-    ("msg", "A", "VD", "6: выбор категории"),
-    ("msg", "VD", "MB", "7: finalCategory()"),
-    ("ret", "MB", "VD", "8: FitnessCategory"),
-    ("loop_end", None, None, None),
-    ("msg", "A", "VD", "9: «Сохранить»"),
-    ("ret", "VD", "MW", "10: true, results()"),
-    ("msg", "MW", "REP", "11: saveVvkResults()"),
-    ("msg", "REP", "MB", "12: isComplete()"),
-    ("ret", "MB", "REP", "13: true"),
-    ("self", "REP", None, "14: status = Assessed"),
-    ("msg", "REP", "MW", "15: onRepositoryChanged()"),
-    ("msg", "MW", "CSV", "16: save(all())"),
-    ("ret", "CSV", "MW", "17: true"),
-    ("self", "MW", None, "18: refreshList()"),
-    ("ret", "REP", "MW", "19: true"),
-    ("ret", "MW", "A", "20: «ВВК завершена»"),
-    ("sep", None, None, "Распределение по направлению службы"),
-    ("msg", "A", "MW", "21: нажатие «Распределить»"),
-    ("create", "MW", "SD", "22: ServiceDialog(c)"),
-    ("msg", "MW", "SD", "23: show(hwnd)"),
-    ("msg", "SD", "SA", "24: recommend(c)"),
-    ("ret", "SA", "SD", "25: vector<ServiceOption>"),
-    ("msg", "A", "SD", "26: выбор, «Назначить»"),
-    ("ret", "SD", "MW", "27: true, selected()"),
-    ("msg", "MW", "REP", "28: assignService()"),
-    ("msg", "REP", "SA", "29: canAssign(c)"),
-    ("ret", "SA", "REP", "30: true"),
-    ("msg", "REP", "MW", "31: onRepositoryChanged()"),
-    ("ret", "REP", "MW", "32: true"),
-    ("ret", "MW", "A", "33: «Распределён»"),
-]
+if MODE == "vvk":
+    X = {"A": 50, "MW": 280, "VD": 490, "MB": 700, "REP": 910, "CSV": 1110}
+    script = [
+        ("msg", "A", "MW", "1: нажатие «Провести ВВК»"),
+        ("msg", "MW", "REP", "2: findById(id)"),
+        ("ret", "REP", "MW", "3: Conscript"),
+        ("create", "MW", "VD", "4: VvkDialog(copy)"),
+        ("msg", "MW", "VD", "5: show(hwnd)"),
+        ("loop_start", None, None, "loop [для каждого специалиста]"),
+        ("msg", "A", "VD", "6: выбор категории"),
+        ("msg", "VD", "MB", "7: finalCategory()"),
+        ("ret", "MB", "VD", "8: FitnessCategory"),
+        ("loop_end", None, None, None),
+        ("msg", "A", "VD", "9: «Сохранить»"),
+        ("ret", "VD", "MW", "10: true, results()"),
+        ("msg", "MW", "REP", "11: saveVvkResults()"),
+        ("msg", "REP", "MB", "12: isComplete()"),
+        ("ret", "MB", "REP", "13: true"),
+        ("self", "REP", None, "14: status = Assessed"),
+        ("msg", "REP", "MW", "15: onRepositoryChanged()"),
+        ("msg", "MW", "CSV", "16: save(all())"),
+        ("ret", "CSV", "MW", "17: true"),
+        ("self", "MW", None, "18: refreshList()"),
+        ("ret", "REP", "MW", "19: true"),
+        ("ret", "MW", "A", "20: «ВВК завершена»"),
+    ]
+    ACTS = [("MW", 0, 21), ("REP", 1, 2), ("VD", 4, 11), ("MB", 7, 8), ("REP", 12, 20), ("MB", 13, 14),
+            ("CSV", 17, 18)]
+    W = 1220
+else:
+    X = {"A": 50, "MW": 280, "REP": 500, "SD": 720, "SA": 940}
+    script = [
+        ("msg", "A", "MW", "1: нажатие «Распределить»"),
+        ("create", "MW", "SD", "2: ServiceDialog(c)"),
+        ("msg", "MW", "SD", "3: show(hwnd)"),
+        ("msg", "SD", "SA", "4: recommend(c)"),
+        ("ret", "SA", "SD", "5: vector<ServiceOption>"),
+        ("msg", "A", "SD", "6: выбор, «Назначить»"),
+        ("ret", "SD", "MW", "7: true, selected()"),
+        ("msg", "MW", "REP", "8: assignService()"),
+        ("msg", "REP", "SA", "9: canAssign(c)"),
+        ("ret", "SA", "REP", "10: true"),
+        ("self", "REP", None, "11: status = Assigned"),
+        ("msg", "REP", "MW", "12: onRepositoryChanged()"),
+        ("ret", "REP", "MW", "13: true"),
+        ("ret", "MW", "A", "14: «Распределён»"),
+    ]
+    ACTS = [("MW", 0, 13), ("SD", 2, 6), ("SA", 3, 4), ("REP", 7, 12), ("SA", 8, 9)]
+    W = 1060
+order = list(X)
+created = {p: None for p in X}
 
 # ---- расчёт вертикальных позиций ----
 y = 160
@@ -70,11 +78,8 @@ for kind, a, b, t in script:
     y += STEP + (18 if kind == "self" else 0) + (14 if kind in ("sep", "loop_end") else 0)
 END = y + 10
 
-# активации: (участник, y1, y2)
-acts = [("MW", ys[0], ys[21]), ("REP", ys[1], ys[2]), ("VD", ys[4], ys[11]), ("MB", ys[7], ys[8]),
-        ("REP", ys[12], ys[20]), ("MB", ys[13], ys[14]), ("CSV", ys[17], ys[18]),
-        ("MW", ys[23], ys[35]), ("SD", ys[25], ys[29]), ("SA", ys[26], ys[27]),
-        ("REP", ys[30], ys[34]), ("SA", ys[31], ys[32])]
+acts = [(p, ys[i1], ys[i2]) for p, i1, i2 in ACTS]
+c = Canvas(W, END + 20, size=14)
 
 def active(p, yy):
     return any(q == p and y1 <= yy <= y2 for q, y1, y2 in acts)
@@ -140,8 +145,8 @@ for (kind, a, b, t), yy in zip(script, ys):
                     fill="white", width=int(1.3 * c.s))
         c.text(x1 + 6, loop_top + 4, lab, "r", FS)
     elif kind == "sep":
-        c.path([(10, yy - 2), (1580, yy - 2)], width=1.2)
-        c.path([(10, yy + 2), (1580, yy + 2)], width=1.2)
+        c.path([(10, yy - 2), (W - 10, yy - 2)], width=1.2)
+        c.path([(10, yy + 2), (W - 10, yy + 2)], width=1.2)
         g1, g2 = X["MB"], X["REP"]
         tw = c.tw(t, "b", FS)[0] + 16
         bx = (g1 + g2) / 2 - tw / 2
