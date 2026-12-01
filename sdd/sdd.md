@@ -90,8 +90,9 @@ ADR, раздел 5 — диаграммы.
 
 #### 2.2.3 Логическое представление {#223-logical}
 
-Диаграмма классов — `sdd/diagrams/class.png` (17 классов, перечислений и
-структур).
+Диаграмма классов представлена двумя частями: классы представления —
+`sdd/diagrams/class-ui.png`, классы модели — `sdd/diagrams/class-model.png`
+(всего 17 классов, интерфейсов, перечислений и структур).
 
 #### 2.2.4 Физическое представление {#224-physical}
 
@@ -221,7 +222,8 @@ MVC с активной моделью и паттерн «Наблюдател�
 | Активности | `sdd/diagrams/activity-vvk.png` |
 | Состояний | `sdd/diagrams/state-record.png` |
 | Последовательности | `sdd/diagrams/sequence-vvk.png` |
-| Классов | `sdd/diagrams/class.png` |
+| Классов (представление) | `sdd/diagrams/class-ui.png` |
+| Классов (модель) | `sdd/diagrams/class-model.png` |
 | Компонентов | `sdd/diagrams/component.png` |
 | Развёртывания | `sdd/diagrams/deployment.png` |
 
