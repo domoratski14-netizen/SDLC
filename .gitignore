@@ -23,3 +23,6 @@ desktop.ini
 
 # ===== Логи =====
 *.log
+
+# ===== Python =====
+__pycache__/
