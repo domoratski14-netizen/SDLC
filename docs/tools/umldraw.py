@@ -19,6 +19,7 @@ class Canvas:
         self.d = ImageDraw.Draw(self.img)
         self.size = size
         self._fonts = {}
+        self.ox = self.oy = 0      # сдвиг начала координат
 
     # ----- служебное -----
     def f(self, kind="r", size=None):
@@ -30,7 +31,7 @@ class Canvas:
         return self._fonts[key]
 
     def P(self, x, y):
-        return (x * self.s, y * self.s)
+        return ((x + self.ox) * self.s, (y + self.oy) * self.s)
 
     def tw(self, text, kind="r", size=None):
         b = self.d.textbbox((0, 0), text, font=self.f(kind, size))
@@ -114,7 +115,11 @@ class Canvas:
         else:
             ux, uy = (1 if x2 > x1 else -1), 0
         px, py = -uy, ux
-        if kind == "open":
+        if kind == "fill":         # закрашенная стрелка — синхронное сообщение
+            L, W = 12, 5
+            self.d.polygon([self.P(x2, y2), self.P(x2 - ux * L + px * W, y2 - uy * L + py * W),
+                            self.P(x2 - ux * L - px * W, y2 - uy * L - py * W)], fill="black")
+        elif kind == "open":
             L, W = 12, 5.5
             p1 = (x2 - ux * L + px * W, y2 - uy * L + py * W)
             p2 = (x2 - ux * L - px * W, y2 - uy * L - py * W)
@@ -305,3 +310,45 @@ class Canvas:
         start, end = {"left": (270, 90), "right": (90, 270), "up": (0, 180), "down": (180, 360)}[open_to]
         self.d.arc([*self.P(cx - r, cy - r), *self.P(cx + r, cy + r)], start, end, fill="black",
                    width=int(1.4 * self.s))
+
+    # ----- элементы в нотации образцов задания -----
+    def poly(self, pts, fill="white", width=1.3):
+        self.d.polygon([self.P(*p) for p in pts], outline="black", fill=fill, width=int(width * self.s))
+
+    def frame(self, x, y, w, h, kind, name):
+        """Рамка диаграммы с заголовком: вид диаграммы (полужирный) и имя."""
+        self.rect(x, y, w, h, fill=None, width=1.6)
+        a, b = self.tw(kind + " ", "b")[0] + 5, self.tw(name)[0]
+        tw, th = a + b + 26, self.size * 1.9
+        self.poly([(x, y), (x + tw, y), (x + tw, y + th - 9), (x + tw - 9, y + th), (x, y + th)], width=1.6)
+        self.text(x + 8, y + th / 2, kind, "b", anchor="lm")
+        self.text(x + 8 + a, y + th / 2, name, anchor="lm")
+
+    def mlines(self, cx, cy, text, size=None, kind="r"):
+        lines = text.split("\n")
+        lh = (size or self.size) * 1.2
+        for i, t in enumerate(lines):
+            self.text(cx, cy + (i - (len(lines) - 1) / 2) * lh, t, kind, size, anchor="mm")
+
+    def diamond(self, cx, cy, r=15):
+        self.poly([(cx, cy - r), (cx + r, cy), (cx, cy + r), (cx - r, cy)], width=1.4)
+
+    def accept(self, cx, cy, w, h, text):
+        """Действие приёма события (вогнутый пятиугольник)."""
+        x, y = cx - w / 2, cy - h / 2
+        self.poly([(x, y), (x + w, y), (x + w, y + h), (x, y + h), (x + 16, cy)])
+        self.mlines(cx + 8, cy, text)
+
+    def connector(self, cx, cy, name, r=14):
+        self.d.ellipse([*self.P(cx - r, cy - r), *self.P(cx + r, cy + r)], outline="black",
+                       width=int(1.4 * self.s), fill="white")
+        self.text(cx, cy, name, "b", anchor="mm")
+
+    def note(self, x, y, w, h, text):
+        k = 12
+        self.poly([(x, y), (x + w - k, y), (x + w, y + k), (x + w, y + h), (x, y + h)])
+        self.poly([(x + w - k, y), (x + w, y + k), (x + w - k, y + k)])
+        self.mlines(x + w / 2, y + h / 2, text, self.size - 1)
+
+    def port(self, cx, cy, a=6):
+        self.rect(cx - a, cy - a, 2 * a, 2 * a)
