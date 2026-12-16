@@ -84,7 +84,7 @@ ADR, раздел 5 — диаграммы.
 
 #### 2.2.2 Композиция {#222-composition}
 
-Три слоя: представление и контроллер (MainWindow, Dialogs, Theme), модель
+Три подсистемы: представление и контроллер (MainWindow, Dialogs, Theme), модель
 (PersonnelRepository, MedicalBoard, ServiceAssignment, Models), хранение
 (CsvStorage). Диаграмма компонентов — `sdd/diagrams/component.png`.
 
@@ -135,7 +135,8 @@ Theme (хаки RGB 195, 176, 145; оливковый RGB 75, 83, 32).
 
 #### 2.2.11 Динамика состояний {#2211-state-dynamics}
 
-Шесть состояний карточки, переходы выполняются только методами
+Шесть простых состояний карточки, пять из них вложены в составное состояние
+«На учёте». Переходы выполняются только методами
 PersonnelRepository. Диаграмма — `sdd/diagrams/state-record.png`.
 
 #### 2.2.12 Параллелизм {#2212-concurrency}

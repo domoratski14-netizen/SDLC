@@ -5,7 +5,7 @@ from umldraw import Canvas
 
 MODE = sys.argv[2] if len(sys.argv) > 2 else "ui"
 DY = 0 if MODE == "ui" else -630
-c = Canvas(1420, 780, size=14) if MODE == "ui" else Canvas(1660, 970, size=14)
+c = Canvas(1470, 780, size=16) if MODE == "ui" else Canvas(1650, 985, size=15)
 
 def cls(x, y, name, attrs=(), ops=(), stereo=None, abstract=False, static=False, w=None, compact=False,
         h=None):
@@ -32,7 +32,7 @@ def P(pts, **kw):
     _path([(x, y + DY) for x, y in pts], **kw)
 _label = c.label
 def L(x, y, t, a="mm"):
-    _label(x, y + DY, t, anchor=a, bg=False, size=12)
+    _label(x, y + DY, t, anchor=a, bg=False, size=14)
 
 def cx(b, f=0.5): return b[0] + b[2] * f
 def top(b): return b[1]
@@ -51,15 +51,15 @@ if MODE == "ui":
     # ---------- Уровень 1: представление ----------
     MW = cls(30, 250, "MainWindow",
              ["- repo_ : PersonnelRepository&", "- storage_ : CsvStorage&", "- hwnd_ : HWND", "- list_ : HWND"],
-             ["+ create(inst : HINSTANCE, show : int) : bool", "+ onRepositoryChanged() : void",
+             ["+ «create» MainWindow(repo, storage)", "+ create(inst : HINSTANCE, show : int) : bool", "+ onRepositoryChanged() : void",
               "- refreshList() : void", "- updateButtons() : void", "- onAdd() : void",
               "- onVvk() : void", "- onAssign() : void", "- onStatistics() : void"])
     PD = cls(430, 250, "PersonDialog", ["- c_ : Conscript&"],
-             ["+ show(owner : HWND, isNew : bool) : bool", "- validateAndSave() : bool"])
+             ["+ «create» PersonDialog(c : Conscript&)", "+ show(owner : HWND, isNew : bool) : bool", "- validateAndSave() : bool"])
     VD = cls(790, 250, "VvkDialog", ["- c_ : Conscript&", "- results_ : vector<SpecialistResult>"],
-             ["+ show(owner : HWND) : bool", "+ results() : vector<SpecialistResult>"])
+             ["+ «create» VvkDialog(c : Conscript&)", "+ show(owner : HWND) : bool", "+ results() : vector<SpecialistResult>"])
     SD = cls(1150, 250, "ServiceDialog", ["- c_ : const Conscript&", "- options_ : vector<ServiceOption>"],
-             ["+ show(owner : HWND) : bool", "+ selected() : wstring"])
+             ["+ «create» ServiceDialog(c : Conscript&)", "+ show(owner : HWND) : bool", "+ selected() : wstring"])
 
     # обобщение диалогов -> ModalDialog (общая шина)
     busy = 215
@@ -82,13 +82,13 @@ if MODE == "ui":
     P([(cx(IRL), bot(MW)), (cx(IRL), top(IRL))], dash=True, end="tri")
     # MainWindow -> PersonnelRepository
     P([(rgt(MW) - 30, bot(MW)), (rgt(MW) - 30, 672), (lft(REP), 672)], end="open")
-    lbl(lft(REP) - 6, 668, "repo_", "rb")
+    lbl(lft(REP) - 14, 666, "- repo_", "rb")
     # PersonnelRepository o-- IRepositoryListener
     P([(lft(REP), 712), (rgt(IRL), 712)], start="dia", end="open")
-    lbl(rgt(IRL) + 6, 708, "0..*", "lb")
+    lbl(rgt(IRL) + 6, 708, "- listeners_  0..*", "lb")
     # MainWindow -> CsvStorage
     P([(rgt(MW), 470), (cx(CSV), 470), (cx(CSV), top(CSV))], end="open")
-    lbl(cx(CSV) + 6, 560, "storage_", "lm")
+    lbl(cx(CSV) + 6, 560, "- storage_", "lm")
 
 else:
     # ---------- Уровень 2: модель ----------
@@ -104,15 +104,16 @@ else:
                "+ countByCategory() : map<FitnessCategory, int>", "+ countByStatus() : map<AccountStatus, int>",
                "- notify() : void"])
     CSV = cls(1150, 650, "CsvStorage", ["- path_ : wstring"],
-              ["+ load(out : vector<Conscript>&) : bool", "+ save(items : vector<Conscript>) : bool",
+              ["+ «create» CsvStorage(path : wstring)", "+ load(out : vector<Conscript>&) : bool", "+ save(items : vector<Conscript>) : bool",
                "+ path() : wstring", "+ demoData() : vector<Conscript>"])
     FLT = cls(30, 880, "Filter", ["+ text : wstring", "+ category : int", "+ status : int"], [], stereo="struct")
 
     # PersonnelRepository o-- IRepositoryListener
     P([(lft(REP), 712), (rgt(IRL), 712)], start="dia", end="open")
-    lbl(rgt(IRL) + 6, 708, "0..*", "lb")
+    lbl(rgt(IRL) + 6, 708, "- listeners_  0..*", "lb")
     # Repo ..> Filter
     P([(lft(REP), 930), (rgt(FLT), 930)], dash=True, end="open")
+    lbl((lft(REP) + rgt(FLT)) / 2, 926, "«use»", "mb")
     # ---------- Уровень 3: правила и данные ----------
     MB = cls(30, 1110, "MedicalBoard", [],
              ["+ specialists() : vector<wstring>",
@@ -135,7 +136,7 @@ else:
                "+ address, phone, notes : wstring", "+ status : AccountStatus", "+ category : FitnessCategory",
                "+ vvkDate : wstring", "+ service : wstring", "+ results : vector<SpecialistResult>"],
               ["+ fullName() : wstring", "+ age(day : int, month : int, year : int) : int"])
-    SR = cls(1090, 1480, "SpecialistResult", ["+ specialist : wstring", "+ category : FitnessCategory"], [],
+    SR = cls(1140, 1480, "SpecialistResult", ["+ specialist : wstring", "+ category : FitnessCategory"], [],
              stereo="struct")
     AS = cls(1500, 1060, "AccountStatus",
              ["Registered", "SentToVvk", "Examination", "Assessed", "Removed", "Assigned"], [],
@@ -145,20 +146,31 @@ else:
     # Repo ..> MedicalBoard, ServiceAssignment
     P([(560, bot(REP)), (560, 1070), (cx(MB), 1070), (cx(MB), top(MB))], dash=True, end="open")
     P([(cx(SA), bot(REP)), (cx(SA), top(SA))], dash=True, end="open")
-    # Repo o-- Conscript
+    lbl(cx(SA) + 6, 1085, "«use»", "lm")
+    lbl(cx(MB) + 6, 1090, "«use»", "lm")
+    # Repo *-- Conscript: карточки хранятся по значению
     P([(rgt(REP) - 40, bot(REP)), (rgt(REP) - 40, 1030), (cx(CON, 0.3), 1030), (cx(CON, 0.3), top(CON))],
-           start="dia", end="open")
-    lbl(cx(CON, 0.3) + 6, 1050, "0..*", "lm")
+           start="fdia", end="open")
+    lbl(cx(CON, 0.3) - 6, 1045, "- items_  0..*", "rm")
     # CsvStorage ..> Conscript
     P([(cx(CON, 0.75), bot(CSV)), (cx(CON, 0.75), top(CON))], dash=True, end="open")
-    # ServiceAssignment ..> ServiceOption
+    lbl(cx(CON, 0.75) + 6, 1000, "«use»", "lm")
+    # ServiceAssignment ..> Conscript, ServiceOption
     P([(cx(SO), bot(SA)), (cx(SO), top(SO))], dash=True, end="open")
+    lbl(cx(SO) + 6, 1330, "«use»", "lm")
+    P([(rgt(SA), 1180), (lft(CON), 1180)], dash=True, end="open")
+    lbl((rgt(SA) + lft(CON)) / 2, 1176, "«use»", "mb")
+    # Conscript ..> Validator: проверка даты рождения в age()
+    P([(cx(CON, 0.15), bot(CON)), (cx(CON, 0.15), 1585), (cx(VAL), 1585), (cx(VAL), bot(VAL))], dash=True, end="open")
+    lbl(cx(CON, 0.15) - 60, 1581, "«use»", "mb")
     # Conscript *-- SpecialistResult
     P([(cx(SR), bot(CON)), (cx(SR), top(SR))], start="fdia", end="open")
-    lbl(cx(SR) + 6, top(SR) - 14, "0..7", "lm")
+    lbl(cx(SR) + 6, top(SR) - 14, "+ results  0..7", "lm")
     # Conscript -> enums
     P([(rgt(CON), 1120), (lft(AS), 1120)], end="open")
+    lbl((rgt(CON) + lft(AS)) / 2, 1116, "+ status", "mb")
     P([(rgt(CON), 1270), (1440, 1270), (1440, 1390), (lft(FC), 1390)], end="open")
+    lbl(1434, 1330, "+ category", "rm")
 
 
 c.save(sys.argv[1] if len(sys.argv) > 1 else "class.png")
